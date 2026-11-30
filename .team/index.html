@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <title>เครื่องคำนวณรหัสสีตัวต้านทาน 4 แถบ</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0f172a;--panel:#111c31;--panel2:#17243a;--line:#30415b;--text:#edf4ff;--muted:#a9bad1;--accent:#60a5fa;--green:#34d399}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#203657 0,transparent 55%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55}
+    main{width:min(920px,100%);margin:auto;padding:30px 18px 48px}header{text-align:center;margin-bottom:22px}h1{font-size:clamp(1.5rem,5vw,2.3rem);line-height:1.2;margin:0 0 9px}header p,.hint{color:var(--muted);margin:0}.card{background:linear-gradient(145deg,#142139,#101a2d);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 12px 32px #02061744}.resistor-wrap{overflow:hidden}.resistor{display:block;width:min(100%,620px);height:auto;margin:0 auto}.lead{stroke:#b8c7d9;stroke-width:8;stroke-linecap:round}.body-res{fill:#d6c29a;stroke:#f0dfbd;stroke-width:3}.band{stroke:#080d17;stroke-width:1.5}.result{text-align:center}.value{font-size:clamp(2rem,8vw,3.1rem);font-weight:800;letter-spacing:.01em;color:#fff}.tol{color:#c5d5e9;font-weight:650;font-size:1.1rem}.exact{color:#dbeafe;margin-top:4px}.range{color:var(--muted);font-variant-numeric:tabular-nums}.formula{display:inline-block;margin-top:12px;padding:7px 12px;border-radius:10px;background:#0a1323;color:#b8d8ff;font-family:ui-monospace,monospace}.bands{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.band-card{background:#0d1729;border:1px solid #293a53;border-radius:14px;padding:14px}.band-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}.band-head label{font-weight:700;flex:1}.swatch{width:25px;height:25px;border-radius:50%;border:2px solid #718096;box-shadow:0 0 0 2px #ffffff14;flex:none}.band-card select{width:100%;min-height:46px;background:#16243a;color:var(--text);border:1px solid #435773;border-radius:10px;padding:8px 10px;font:inherit}.band-card select:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.presets{display:flex;gap:9px;flex-wrap:wrap}.presets button{min-height:46px;padding:9px 15px;border:1px solid #3c587a;border-radius:11px;background:#142944;color:#e8f3ff;font:inherit;font-weight:700;cursor:pointer}.presets button:hover{background:#1c3a60;border-color:#70a9e8}.section-title{margin:0 0 13px;font-size:1.13rem}.foot{font-size:.88rem;color:var(--muted);margin-top:14px}
+    @media(max-width:480px){main{padding:22px 13px 34px}.card{padding:15px;border-radius:15px}.bands{gap:9px}.band-card{padding:11px}.band-card select{font-size:.9rem;padding:7px}.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.presets button{padding:8px}}
+  </style>
+</head>
+<body>
+<main>
+  <header><h1>เครื่องคำนวณรหัสสีตัวต้านทาน 4 แถบ</h1><p>เลือกสีแต่ละแถบเพื่อดูค่าความต้านทานทันที</p></header>
+  <section class="card resistor-wrap" aria-label="ภาพตัวต้านทาน">
+    <svg class="resistor" viewBox="0 0 600 150" role="img" aria-labelledby="svg-title svg-desc">
+      <title id="svg-title">ตัวต้านทานสี่แถบ</title><desc id="svg-desc">แถบสีสามแถบแรกแสดงตัวเลขและตัวคูณ แถบที่สี่แสดงค่าความคลาดเคลื่อน</desc>
+      <line class="lead" x1="18" y1="75" x2="130" y2="75"/><line class="lead" x1="470" y1="75" x2="582" y2="75"/>
+      <path class="body-res" d="M130 38 Q145 23 170 25 L430 25 Q455 23 470 38 L470 112 Q455 127 430 125 L170 125 Q145 127 130 112Z"/>
+      <rect id="svg-band-0" class="band" x="185" y="25" width="24" height="100"/><rect id="svg-band-1" class="band" x="245" y="25" width="24" height="100"/><rect id="svg-band-2" class="band" x="305" y="25" width="24" height="100"/><rect id="svg-band-3" class="band" x="400" y="25" width="24" height="100"/>
+    </svg>
+  </section>
+  <section class="card result" aria-live="polite" aria-atomic="true">
+    <div id="value" class="value"></div><div id="tolerance" class="tol"></div>
+    <div id="exact" class="exact"></div><div id="range" class="range"></div>
+    <div id="formula" class="formula"></div>
+  </section>
+  <section class="card"><h2 class="section-title">เลือกสีของแถบ</h2><div id="bands" class="bands"></div><p class="foot">แถบที่ 4 เว้นระยะจากแถบอื่นเพื่อให้อ่านค่าได้ชัดเจน</p></section>
+  <section class="card"><h2 class="section-title">ค่าที่ใช้บ่อย</h2><div id="presets" class="presets"></div></section>
+</main>
+<script>
+(() => {
+  'use strict';
+  const colors = [
+    {name:'ดำ',hex:'#17191d',digit:0,mult:1},{name:'น้ำตาล',hex:'#8b4b2b',digit:1,mult:10,tol:1},
+    {name:'แดง',hex:'#ef4444',digit:2,mult:100,tol:2},{name:'ส้ม',hex:'#f97316',digit:3,mult:1000},
+    {name:'เหลือง',hex:'#facc15',digit:4,mult:10000},{name:'เขียว',hex:'#22c55e',digit:5,mult:100000,tol:.5},
+    {name:'น้ำเงิน',hex:'#3b82f6',digit:6,mult:1000000,tol:.25},{name:'ม่วง',hex:'#a855f7',digit:7,mult:10000000,tol:.1},
+    {name:'เทา',hex:'#9ca3af',digit:8,mult:100000000,tol:.05},{name:'ขาว',hex:'#f8fafc',digit:9,mult:1000000000},
+    {name:'ทอง',hex:'#d6a84f',mult:.1,tol:5},{name:'เงิน',hex:'#cbd5e1',mult:.01,tol:10}
+  ];
+  const digits=colors.slice(0,10), multiplierColors=colors, toleranceColors=colors.filter(c=>c.tol!==undefined);
+  const bands=[1,0,2,6];
+  const $=id=>document.getElementById(id);
+  function fmt(n){
+    const v=Number(Number(n).toPrecision(12));
+    if(v===0)return '0';
+    const units=[['GΩ',1e9],['MΩ',1e6],['kΩ',1e3]];
+    for(const [unit,scale] of units)if(Math.abs(v)>=scale)return `${new Intl.NumberFormat('th-TH',{maximumFractionDigits:8}).format(v/scale)} ${unit}`;
+    return `${new Intl.NumberFormat('th-TH',{maximumFractionDigits:8}).format(v)} Ω`;
+  }
+  function optionList(list,selected,mode){return list.map((c,i)=>{
+    const label=mode==='digit'?`${c.name} (${c.digit})`:mode==='mult'?`${c.name} (×${c.mult>=1e9?`${c.mult/1e9} GΩ`:c.mult>=1e6?`${c.mult/1e6} MΩ`:c.mult>=1e3?`${c.mult/1e3} kΩ`:c.mult} Ω)`: `${c.name} (±${c.tol}%)`;
+    return `<option value="${i}"${i===selected?' selected':''}>${label}</option>`;
+  }).join('');}
+  const configs=[{title:'แถบที่ 1 · หลักสิบ',list:digits,mode:'digit'},{title:'แถบที่ 2 · หลักหน่วย',list:digits,mode:'digit'},{title:'แถบที่ 3 · ตัวคูณ',list:multiplierColors,mode:'mult'},{title:'แถบที่ 4 · ค่าความคลาดเคลื่อน',list:toleranceColors,mode:'tol'}];
+  function build(){
+    $('bands').innerHTML=configs.map((c,i)=>`<div class="band-card"><div class="band-head"><label for="band-${i}">${c.title}</label><span class="swatch" id="swatch-${i}" aria-hidden="true"></span></div><select id="band-${i}" aria-label="${c.title}">${optionList(c.list,bands[i],c.mode)}</select></div>`).join('');
+    $('presets').innerHTML=[['220 Ω',[2,2,1,6]],['1 kΩ',[1,0,2,6]],['4.7 kΩ',[4,7,2,6]],['10 kΩ',[1,0,3,6]]].map((p,i)=>`<button type="button" data-preset="${i}">${p[0]}</button>`).join('');
+    configs.forEach((_,i)=>$('band-'+i).addEventListener('change',e=>{bands[i]=Number(e.target.value);update();}));
+    Array.from(document.querySelectorAll('[data-preset]')).forEach(btn=>btn.addEventListener('click',()=>{
+      const sets=[[2,2,1,6],[1,0,2,6],[4,7,2,6],[1,0,3,6]],set=sets[Number(btn.dataset.preset)];
+      set.forEach((n,i)=>{$('band-'+i).value=String(n);bands[i]=n;});update();
+    }));
+  }
+  function update(){
+    const d1=digits[bands[0]],d2=digits[bands[1]],m=multiplierColors[bands[2]],tol=toleranceColors[bands[3]].tol;
+    const significant=d1.digit*10+d2.digit,ohms=Number((significant*m.mult).toPrecision(12)),delta=ohms*tol/100;
+    $('value').textContent=fmt(ohms);$('tolerance').textContent=`±${tol}%`;
+    $('exact').textContent=`ค่าเต็ม ${new Intl.NumberFormat('th-TH',{maximumFractionDigits:8}).format(ohms)} Ω`;
+    const rangeFormat=n=>`${new Intl.NumberFormat('th-TH',{maximumFractionDigits:8}).format(Number(n.toPrecision(12)))} Ω`;
+    $('range').textContent=`ช่วงค่า ${rangeFormat(ohms-delta)} – ${rangeFormat(ohms+delta)}`;
+    $('formula').textContent=`(${significant}) × ${fmt(m.mult)} ±${tol}%`;
+    [bands[0],bands[1],bands[2],bands[3]].forEach((n,i)=>{const c=configs[i].list[n];$('svg-band-'+i).setAttribute('fill',c.hex);const sw=$('swatch-'+i);sw.style.backgroundColor=c.hex;sw.style.borderColor=['ดำ','น้ำตาล'].includes(c.name)?'#e5e7eb':'#718096';});
+  }
+  if(typeof document!=='undefined'&&$('bands')){build();update();}
+  if(typeof window!=='undefined')window.ResistorCalculator={fmt,update,colors};
+})();
+</script>
+</body>
+</html>
