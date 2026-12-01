@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>หน้าครัว · ร้านชงดี</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1 class="brand-title">🧑‍🍳 หน้าครัว · จัดการออเดอร์เครื่องดื่ม</h1>
+        <p class="brand-sub">ต้องเข้าสู่ระบบก่อนดูและอัปเดตสถานะออเดอร์</p>
+      </div>
+      <nav class="nav-links" aria-label="เมนูนำทาง">
+        <a class="nav-link" href="/">หน้าลูกค้า</a>
+        <a class="nav-link active" href="/kitchen">หน้าครัว</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="login-section" class="login-wrap card" aria-labelledby="login-heading">
+      <h2 id="login-heading" class="section-title">เข้าสู่ระบบพนักงานครัว</h2>
+      <p class="muted">กรุณาใช้บัญชีพนักงานครัวสำหรับรุ่นทดลองเพื่อเปิดดูรายการออเดอร์</p>
+      <div id="login-error" class="notice notice-error" hidden></div>
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="kitchen-username">ชื่อผู้ใช้</label>
+          <input id="kitchen-username" name="username" type="text" autocomplete="username" required placeholder="กรอกชื่อผู้ใช้">
+        </div>
+        <div class="field">
+          <label for="kitchen-password">รหัสผ่าน</label>
+          <input id="kitchen-password" name="password" type="password" autocomplete="current-password" required placeholder="กรอกรหัสผ่าน">
+        </div>
+        <button id="login-submit-btn" type="submit" class="btn btn-primary full-width">เข้าสู่ระบบ</button>
+      </form>
+    </section>
+
+    <section id="dashboard-section" hidden aria-labelledby="kitchen-heading">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2 id="kitchen-heading" class="section-title">คิวออเดอร์หน้าครัว</h2>
+            <p id="kitchen-user-info" class="muted"></p>
+          </div>
+          <div class="nav-links">
+            <button id="refresh-orders-btn" type="button" class="btn btn-secondary btn-sm">รีเฟรช</button>
+            <button id="logout-btn" type="button" class="btn btn-danger btn-sm">ออกจากระบบ</button>
+          </div>
+        </div>
+        <div id="status-tabs" class="tabs" role="tablist" aria-label="กรองตามสถานะออเดอร์"></div>
+        <div id="kitchen-feedback" class="notice notice-error" hidden></div>
+      </div>
+
+      <div id="orders-empty" class="card muted" hidden>ยังไม่มีออเดอร์ในหมวดที่เลือก</div>
+      <div id="orders-grid" class="orders-grid"></div>
+    </section>
+  </main>
+
+  <script src="/kitchen.js"></script>
+</body>
+</html>

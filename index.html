@@ -1,36 +1,118 @@
 ﻿<!doctype html>
 <html lang="th">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0f172a">
-<title>เครื่องคำนวณรหัสสีตัวต้านทาน 4 แถบ</title>
-<style>
-:root{color-scheme:dark;--bg:#0f172a;--panel:#111c31;--line:#30415b;--text:#edf4ff;--muted:#a9bad1;--accent:#60a5fa}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#203657 0,transparent 55%),var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}main{width:min(920px,100%);margin:auto;padding:28px 16px 44px}header{text-align:center;margin-bottom:20px}h1{font-size:clamp(1.5rem,5vw,2.25rem);line-height:1.2;margin:0 0 8px}header p,.hint{color:var(--muted);margin:0}.card{background:linear-gradient(145deg,#142139,#101a2d);border:1px solid var(--line);border-radius:18px;padding:18px;margin:15px 0;box-shadow:0 12px 32px #02061744}.resistor{display:block;width:min(100%,620px);height:auto;margin:auto}.lead{stroke:#b8c7d9;stroke-width:8;stroke-linecap:round}.body-res{fill:#d6c29a;stroke:#f0dfbd;stroke-width:3}.band{stroke:#080d17;stroke-width:1.5}.result{text-align:center}.value{font-size:clamp(2rem,8vw,3.1rem);font-weight:800;color:white;line-height:1.2}.tol{color:#c5d5e9;font-weight:650;font-size:1.1rem}.exact{color:#dbeafe;margin-top:5px}.range{color:var(--muted);font-variant-numeric:tabular-nums;margin-top:3px}.formula{display:inline-block;margin-top:12px;padding:7px 12px;border-radius:10px;background:#0a1323;color:#b8d8ff;font-family:ui-monospace,monospace}.bands{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.band-card{min-width:0;background:#0d1729;border:1px solid #293a53;border-radius:14px;padding:13px}.band-head{display:flex;align-items:center;gap:10px;margin-bottom:9px}.band-head label{font-weight:700;flex:1}.swatch{width:25px;height:25px;border-radius:50%;border:2px solid #718096;box-shadow:0 0 0 2px #ffffff14;flex:none}.band-card select{width:100%;min-height:46px;background:#16243a;color:var(--text);border:1px solid #435773;border-radius:10px;padding:7px 9px;font:inherit}.band-card select:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.presets{display:flex;gap:9px;flex-wrap:wrap}.presets button{min-height:46px;padding:8px 14px;border:1px solid #3c587a;border-radius:11px;background:#142944;color:#e8f3ff;font:inherit;font-weight:700;cursor:pointer}.presets button:hover{background:#1c3a60;border-color:#70a9e8}.section-title{margin:0 0 12px;font-size:1.13rem}.foot{font-size:.88rem;color:var(--muted);margin-top:12px}@media(max-width:480px){main{padding:21px 11px 32px}.card{padding:14px;border-radius:15px}.bands{gap:8px}.band-card{padding:10px 8px}.band-card select{font-size:.88rem;padding:6px}.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.presets button{padding:8px 5px}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ร้านชงดี · สั่งเครื่องดื่มรุ่นทดลอง</title>
+  <link rel="stylesheet" href="/styles.css">
 </head>
-<body><main>
-<header><h1>เครื่องคำนวณรหัสสีตัวต้านทาน 4 แถบ</h1><p>เลือกสีของแต่ละแถบเพื่อดูค่าความต้านทานทันที</p></header>
-<section class="card" aria-label="ภาพตัวต้านทาน"><svg class="resistor" viewBox="0 0 600 150" role="img" aria-label="ภาพตัวต้านทานสี่แถบ"><line class="lead" x1="18" y1="75" x2="130" y2="75"/><line class="lead" x1="470" y1="75" x2="582" y2="75"/><path class="body-res" d="M130 38 Q145 23 170 25 L430 25 Q455 23 470 38 L470 112 Q455 127 430 125 L170 125 Q145 127 130 112Z"/><rect id="svg-band-0" class="band" x="185" y="25" width="24" height="100"/><rect id="svg-band-1" class="band" x="245" y="25" width="24" height="100"/><rect id="svg-band-2" class="band" x="305" y="25" width="24" height="100"/><rect id="svg-band-3" class="band" x="400" y="25" width="24" height="100"/></svg></section>
-<section class="card result" aria-live="polite" aria-atomic="true"><div id="value" class="value"></div><div id="tolerance" class="tol"></div><div id="exact" class="exact"></div><div id="range" class="range"></div><div id="formula" class="formula"></div></section>
-<section class="card"><h2 class="section-title">เลือกสีของแถบ</h2><div id="bands" class="bands"></div><p class="foot">แถบที่ 4 เว้นระยะจากแถบอื่นเพื่อให้อ่านค่าความคลาดเคลื่อนได้ชัดเจน</p></section>
-<section class="card"><h2 class="section-title">ค่าที่ใช้บ่อย</h2><div id="presets" class="presets"></div></section>
-</main>
-<script>
-(()=>{'use strict';
-const colors=[
-{name:'ดำ',hex:'#17191d',digit:0,mult:1},{name:'น้ำตาล',hex:'#87502f',digit:1,mult:10,tol:1},{name:'แดง',hex:'#e34848',digit:2,mult:100,tol:2},{name:'ส้ม',hex:'#f28a36',digit:3,mult:1000},{name:'เหลือง',hex:'#f3d341',digit:4,mult:10000},{name:'เขียว',hex:'#48ad70',digit:5,mult:100000,tol:.5},{name:'น้ำเงิน',hex:'#4389df',digit:6,mult:1000000,tol:.25},{name:'ม่วง',hex:'#9b72d2',digit:7,mult:10000000,tol:.1},{name:'เทา',hex:'#8996a8',digit:8,mult:100000000,tol:.05},{name:'ขาว',hex:'#f1f4f5',digit:9,mult:1000000000},{name:'ทอง',hex:'#d5ad57',mult:.1,tol:5},{name:'เงิน',hex:'#b7c2cc',mult:.01,tol:10}
-];
-const digits=colors.slice(0,10),firstDigits=colors.slice(1,10),tolerances=colors.filter(c=>c.tol!==undefined);
-const configs=[{title:'แถบที่ 1 · หลักสิบ',list:firstDigits,mode:'digit'},{title:'แถบที่ 2 · หลักหน่วย',list:digits,mode:'digit'},{title:'แถบที่ 3 · ตัวคูณ',list:colors,mode:'mult'},{title:'แถบที่ 4 · ค่าความคลาดเคลื่อน',list:tolerances,mode:'tol'}];
-const state=[0,0,2,6];const $=id=>document.getElementById(id);
-function fmt(n){const v=Number(Number(n).toPrecision(12));if(v===0)return'0';return new Intl.NumberFormat('en-US',{maximumFractionDigits:8}).format(v)}
-function scaled(n){const v=Number(n.toPrecision(12));for(const [label,scale] of [['GΩ',1e9],['MΩ',1e6],['kΩ',1e3]])if(Math.abs(v)>=scale)return`${fmt(v/scale)} ${label}`;return`${fmt(v)} Ω`}
-function optionList(list,selected,mode){return list.map((c,i)=>{let label=mode==='digit'?`${c.name} (${c.digit})`:mode==='mult'?`${c.name} (×${scaled(c.mult)})`:`${c.name} (±${c.tol}%)`;if(mode==='mult')label=label.replace('×','×');return`<option value="${i}"${i===selected?' selected':''}>${label}</option>`}).join('')}
-function build(){ $('bands').innerHTML=configs.map((c,i)=>`<div class="band-card"><div class="band-head"><label for="band-${i}">${c.title}</label><span class="swatch" id="swatch-${i}" aria-hidden="true"></span></div><select id="band-${i}" aria-label="${c.title}">${optionList(c.list,state[i],c.mode)}</select></div>`).join('');const ps=[['220 Ω',[1,2,1,6]],['1 kΩ',[0,0,2,6]],['4.7 kΩ',[3,6,2,6]],['10 kΩ',[0,0,3,6]]];$('presets').innerHTML=ps.map((p,i)=>`<button type="button" data-preset="${i}">${p[0]}</button>`).join('');configs.forEach((_,i)=>$('band-'+i).addEventListener('change',e=>{state[i]=Number(e.target.value);update()}));Array.from(document.querySelectorAll('[data-preset]')).forEach(b=>b.addEventListener('click',()=>{const set=ps[Number(b.dataset.preset)][1];set.forEach((n,i)=>{$('band-'+i).value=String(n);state[i]=n});update()}))}
-function update(){const a=firstDigits[state[0]],b=digits[state[1]],m=colors[state[2]],t=tolerances[state[3]],sig=a.digit*10+b.digit,ohms=Number((sig*m.mult).toPrecision(12)),delta=ohms*t.tol/100;$('value').textContent=scaled(ohms);$('tolerance').textContent=`±${t.tol}%`;$('exact').textContent=`ค่าเต็ม ${fmt(ohms)} Ω`;$('range').textContent=`ช่วงค่า ${fmt(Number((ohms-delta).toPrecision(12)))} Ω – ${fmt(Number((ohms+delta).toPrecision(12)))} Ω`;$('formula').textContent=`(${sig}) × ${scaled(m.mult)} ±${t.tol}%`;configs.forEach((c,i)=>{const color=c.list[state[i]];$('svg-band-'+i).setAttribute('fill',color.hex);const sw=$('swatch-'+i);sw.style.backgroundColor=color.hex;sw.style.borderColor=['ดำ','น้ำตาล'].includes(color.name)?'#e5e7eb':'#718096'})}
-if(typeof document!=='undefined'&&$('bands')){build();update()}
-if(typeof window!=='undefined')window.ResistorCalculator={fmt,scaled,update,colors,configs,state};
-})();
-</script></body></html>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1 class="brand-title">☕ ร้านชงดี · สั่งเครื่องดื่ม</h1>
+        <p class="brand-sub">รุ่นทดลอง (ข้อมูลจำลอง · ยังไม่รับเงินจริง · คิดราคาที่ฝั่ง server)</p>
+      </div>
+      <nav class="nav-links" aria-label="เมนูนำทาง">
+        <a class="nav-link active" href="/">หน้าลูกค้า</a>
+        <a class="nav-link" href="/kitchen">หน้าครัว</a>
+      </nav>
+    </div>
+  </header>
 
+  <main class="container">
+    <div class="layout-customer">
+      <section class="card" aria-labelledby="menu-heading">
+        <div class="section-head">
+          <h2 id="menu-heading" class="section-title">เลือกเมนูเครื่องดื่ม</h2>
+          <span class="muted">คลิกเลือกเพื่อปรับแต่งอุณหภูมิ ขนาด ความหวาน และท็อปปิ้ง</span>
+        </div>
+        <div id="category-tabs" class="tabs" role="tablist" aria-label="หมวดหมู่เครื่องดื่ม"></div>
+        <div id="menu-status" class="notice notice-info" hidden></div>
+        <div id="menu-grid" class="menu-grid"></div>
+      </section>
+
+      <aside>
+        <section id="tracker-card" class="card" aria-live="polite" hidden>
+          <div class="section-head">
+            <h2 class="section-title">ติดตามออเดอร์ของคุณ</h2>
+            <span id="tracker-badge" class="badge"></span>
+          </div>
+          <p class="muted" id="tracker-meta"></p>
+          <ul id="tracker-items" class="kitchen-items"></ul>
+          <div class="summary-row">
+            <span>ยอดรวมสุทธิ (Server)</span>
+            <span id="tracker-total" class="price"></span>
+          </div>
+          <div class="nav-links">
+            <button id="tracker-refresh-btn" type="button" class="btn btn-secondary btn-sm">อัปเดตสถานะ</button>
+            <button id="tracker-clear-btn" type="button" class="btn btn-secondary btn-sm">สั่งออเดอร์ใหม่</button>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="cart-heading">
+          <div class="section-head">
+            <h2 id="cart-heading" class="section-title">ตะกร้าสั่งซื้อ</h2>
+            <span id="cart-count" class="muted">0 แก้ว</span>
+          </div>
+
+          <div id="order-feedback" class="notice" hidden></div>
+          <div id="cart-empty" class="muted">ยังไม่มีเครื่องดื่มในตะกร้า เลือกเมนูด้านซ้ายเพื่อเริ่มต้น</div>
+          <div id="cart-list" class="cart-list"></div>
+
+          <form id="checkout-form" novalidate>
+            <div class="field">
+              <label for="customer-name">ชื่อลูกค้า / จุดรับเครื่องดื่ม</label>
+              <input id="customer-name" name="customerName" type="text" maxlength="60" required placeholder="เช่น คุณเอ / โต๊ะ 3">
+            </div>
+            <div class="field">
+              <label for="order-note">หมายเหตุถึงครัว (ไม่บังคับ)</label>
+              <textarea id="order-note" name="note" maxlength="200" placeholder="เช่น แยกน้ำแข็ง ไม่รับหลอด"></textarea>
+            </div>
+
+            <div class="summary-row">
+              <span>ยอดประมาณการ</span>
+              <span id="cart-total" class="price">0 บาท</span>
+            </div>
+            <p class="muted">ยอดรวมสุทธิจะคำนวณและยืนยันโดย server อีกครั้งเมื่อส่งคำสั่งซื้อ</p>
+
+            <button id="submit-order-btn" type="submit" class="btn btn-primary full-width" disabled>ส่งคำสั่งซื้อ</button>
+          </form>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <div id="customizer-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-panel">
+      <div class="section-head">
+        <div>
+          <h2 id="modal-title" class="section-title"></h2>
+          <p id="modal-desc" class="muted"></p>
+        </div>
+        <button id="modal-close-btn" type="button" class="btn btn-secondary btn-sm" aria-label="ปิดหน้าต่าง">ปิด</button>
+      </div>
+
+      <div id="modal-options"></div>
+
+      <div class="option-group">
+        <p class="option-group-title">จำนวน (แก้ว)</p>
+        <div class="qty-controls">
+          <button id="modal-qty-minus" type="button" class="btn btn-secondary btn-sm" aria-label="ลดจำนวน">-</button>
+          <span id="modal-qty-value" class="qty-val">1</span>
+          <button id="modal-qty-plus" type="button" class="btn btn-secondary btn-sm" aria-label="เพิ่มจำนวน">+</button>
+        </div>
+      </div>
+
+      <div class="summary-row">
+        <span>ราคาประมาณการรายการนี้</span>
+        <span id="modal-line-total" class="price">0 บาท</span>
+      </div>
+
+      <button id="modal-add-btn" type="button" class="btn btn-primary full-width">เพิ่มลงตะกร้า</button>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

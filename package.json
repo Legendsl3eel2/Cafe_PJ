@@ -1,0 +1,8 @@
+{
+  "name": "drink-ordering-prototype",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Demo drink ordering app backend",
+  "scripts": { "start": "node src/server.js" },
+  "engines": { "node": ">=24" }
+}
